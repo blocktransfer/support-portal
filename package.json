@@ -1,0 +1,10 @@
+{
+  "name": "blocktransfer-support-portal",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node src/server.mjs", "test": "node --test" },
+  "dependencies": { "qrcode": "1.5.4" }
+}
