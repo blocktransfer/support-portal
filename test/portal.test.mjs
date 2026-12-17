@@ -65,3 +65,47 @@ test("complete the browser-to-companion demo and sign out over actual HTTP", asy
   assert.deepEqual(await (await request("/api/session", undefined, session)).json(), { status: "unverified" });
   assert.equal((await request("/api/holdings")).status, 405);
 });
+
+test("an expired or cancelled browser request cannot become a demo session", async t => {
+  let now = 50_000;
+  const { origin, server } = await startDemo({ port: 0, now: () => now });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const post = (path, body, cookie = "") => fetch(origin + path, {
+    method: "POST", headers: { origin, "content-type": "application/json", cookie },
+    body: JSON.stringify(body),
+  });
+  const first = await post("/api/pairing", {});
+  const a = await first.json();
+  const cookie = first.headers.get("set-cookie").split(";")[0];
+  now += 120_001;
+  assert.equal((await post("/api/demo-approve", { id: a.id, code: a.code })).status, 400);
+  assert.deepEqual(await (await post("/api/check", { id: a.id }, cookie)).json(), { status: "expired" });
+  assert.equal((await post("/api/pairing", {})).status, 201);
+  const second = await post("/api/pairing", {}, cookie);
+  const b = await second.json();
+  await post("/api/cancel", {}, cookie);
+  assert.equal((await post("/api/demo-approve", { id: b.id, code: b.code })).status, 400);
+  assert.equal((await post("/api/check", { id: b.id }, cookie)).headers.get("set-cookie"), null);
+});
+
+test("the demo refuses production mode", async () => {
+  const prev = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  try {
+    await assert.rejects(startDemo({ port: 0 }), /cannot run in production/);
+  } finally {
+    if (prev === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prev;
+  }
+});
+
+test("the portal does not expose a live holdings, PII, proxy or restriction endpoint", async t => {
+  const { origin, server } = await startDemo({ port: 0 });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  for (const path of ["/api/holdings", "/api/pii", "/api/proxy", "/api/security/restrictions"]) {
+    const res = await fetch(origin + path, {
+      method: "POST", headers: { origin, "content-type": "application/json" }, body: "{}",
+    });
+    assert.equal(res.status, 404, path);
+  }
+});
