@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Auth · BlockTransfer Support</title><link rel="stylesheet" href="/style.css"><script src="/app.js" type="module"></script></head>
+<body>
+<div class="workspace">
+  <aside aria-label="Support areas">
+    <p class="wordmark">BlockTransfer</p>
+    <h2>Help</h2>
+    <nav aria-label="Support modules"><a aria-current="page" href="/">Auth</a>
+    <span>Holdings <small>Not connected</small></span><span>Activity <small>Not connected</small></span>
+    <span>PII <small>Not connected</small></span><span>Proxy <small>Not connected</small></span>
+    <span>Security <small>Not connected</small></span></nav>
+  </aside>
+  <main data-screen="portal">
+    <p class="mode">Local demo · no investor records</p>
+    <section class="panel" aria-labelledby="verify-title">
+      <p class="eyebrow">Investor verification</p>
+      <h1 id="verify-title">Verify user</h1>
+      <p>Ask the investor to approve a short-lived request. This verifies a demo credential only. It does not establish identity, authorize account access, or request a transaction.</p>
+      <button id="start" type="button">Start demo verification</button>
+      <div id="request" hidden>
+        <img id="qr" alt="QR code for the demo approval page" width="190" height="190">
+        <p>Confirm this code on the approval screen: <strong id="code"></strong></p>
+        <a id="approval" target="_blank" rel="noopener">Open simulated Investor App approval</a>
+        <button id="cancel" class="secondary" type="button">Cancel verification</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <button id="sign-out" hidden class="secondary" type="button">Clear demo session</button>
+    </section>
+  </main>
+</div>
+</body></html>
