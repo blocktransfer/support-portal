@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Simulated Investor App approval</title><link rel="stylesheet" href="/style.css"><script src="/app.js" type="module"></script></head>
+<body><main class="companion" data-screen="approval">
+  <p class="mode">Local demo · not the Investor App</p>
+  <section class="panel" aria-labelledby="approve-title">
+    <p class="eyebrow">BlockTransfer Support</p>
+    <h1 id="approve-title">Approve verification</h1>
+    <p>Only approve a request you initiated with Support. This demo does not share an account number, password or recovery phrase.</p>
+    <form id="approve-form">
+      <label for="confirmation">Six-digit code shown in the support portal</label>
+      <input id="confirmation" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off">
+      <button type="submit">Approve demo request</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+</main></body></html>
