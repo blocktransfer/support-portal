@@ -1,6 +1,6 @@
 # BlockTransfer Support Portal
 
-A steward workspace for handling investor support cases. IssuerLink is a separate product. This repository follows the [GNU Affero General Public License v3.0](LICENSE).
+A steward workspace for handling investor support cases. IssuerLink is a separate product. This repository follows the [GNU Affero General Public License v3.0 or later](LICENSE).
 
 ## Run the first slice locally
 
