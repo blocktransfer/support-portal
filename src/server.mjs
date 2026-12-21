@@ -29,7 +29,7 @@ async function body(req) {
   return data;
 }
 
-export async function startDemo({ port = 4173, now } = {}) {
+export async function startDemo({ port = 4173, now, staffFixture } = {}) {
   if (process.env.NODE_ENV === "production") throw Error("The pairing demo cannot run in production.");
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   let origin;
@@ -59,6 +59,22 @@ export async function startDemo({ port = 4173, now } = {}) {
       if (req.method !== "POST") return send(405, { error: "Method not allowed." });
       if (req.headers.origin !== origin) return send(403, { error: "Unexpected origin." });
       const input = await body(req);
+      if (path === "/api/demo-case") {
+        if (!staffFixture) return send(404, { error: "Not found." });
+        const unavailable = () => send(404, { error: "Case unavailable." });
+        const staffToken = token(cookies.portal_demo_staff);
+        const issuerRef = token(input.issuerRef);
+        const caseRef = token(input.caseRef);
+        if (!staffToken || !issuerRef || !caseRef) return unavailable();
+        // Only an injected local synthetic staff fixture can authorize this route.
+        const access = staffFixture(staffToken);
+        const at = (now ?? Date.now)();
+        if (access?.role !== "steward" || !Number.isSafeInteger(access.expiresAt)
+            || access.expiresAt <= at || !Array.isArray(access.grants)) return unavailable();
+        if (!access.grants.some(grant => grant?.issuerRef === issuerRef && grant.caseRef === caseRef
+            && Number.isSafeInteger(grant.expiresAt) && grant.expiresAt > at)) return unavailable();
+        return send(200, { issuerRef, caseRef, status: "assigned", source: "synthetic" });
+      }
       if (path === "/api/pairing") {
         const owner = browser || randomBytes(24).toString("base64url");
         if (store.active(session)) return send(409, { error: "Sign out before pairing again." });
